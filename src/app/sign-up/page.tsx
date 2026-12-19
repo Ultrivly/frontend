@@ -18,6 +18,11 @@ export default function Page() {
       }
     >
       <SignUpForm />
+      <p className="mt-4 text-center text-xs text-muted">
+        By creating an account, you agree to the{" "}
+        <Link href="/legal/terms" className="text-accent hover:underline">Terms of Service</Link> and acknowledge the{" "}
+        <Link href="/legal/privacy" className="text-accent hover:underline">Privacy Policy</Link>.
+      </p>
     </AuthLayout>
   );
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { useAction } from "@/components/feedback";
 import { Alert, Button, Card, Checkbox, CheckboxGroup, Field, Input, PageHeader, Select } from "@/components/ui";
@@ -16,7 +17,8 @@ export function AiSettingsPage() {
     <>
       <PageHeader title="AI assist" description="Let agents summarize cases and draft replies with a language model you choose. Agents always review before anything is sent." />
       <Loadable error={ai.error} loading={!ai.data}>
-        {ai.data && <AiForm key={JSON.stringify(ai.data)} s={ai.data} onSaved={(s) => ai.mutate(s, { revalidate: false })} />}
+        {ai.data && !ai.data.available && <Alert tone="info">AI assist is turned off on this install. Ask your administrator to set ULTRIVLY_AI_ENABLED=true if you need it.</Alert>}
+        {ai.data?.available && <AiForm key={JSON.stringify(ai.data)} s={ai.data} onSaved={(s) => ai.mutate(s, { revalidate: false })} />}
       </Loadable>
     </>
   );
@@ -59,7 +61,7 @@ function AiForm({ s, onSaved }: { s: AiSettings; onSaved: (s: AiSettings) => voi
           <CheckboxGroup options={[{ value: "summary", label: "Case summaries" }, { value: "reply_draft", label: "Reply drafts" }]} value={features} onChange={setFeatures} />
         </div>
         <Checkbox label="Include internal notes" hint="Send internal notes to the model too. Off means only the public conversation is shared." checked={internal} onChange={(e) => setInternal(e.target.checked)} />
-        <Alert tone="info">Case content is sent to the provider you configure. Check its data retention and training policies before turning this on.</Alert>
+        <Alert tone="info">Case content is sent to the provider you configure. Check its data retention and training policies before turning this on, and see the <Link href="/legal/ai" target="_blank" className="text-accent hover:underline">AI Use Policy</Link> for what is sent and your responsibilities.</Alert>
         <div><Button type="submit" disabled={busy}>Save</Button></div>
       </form>
     </Card>

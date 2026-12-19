@@ -42,6 +42,7 @@ The browser only ever calls this app's own origin. `next.config.ts` forwards `/a
 | Agent app | `/orgs/[orgId]/cases` (views, search, filters, save view), `cases/new`, `cases/[caseId]` (reply, internal notes, attachments, AI draft and summary, fields, links, activity, delete and restore), `contacts`, `knowledge` (articles, categories, publishing), `reports`, `views/[viewId]`, `queues/[queueId]` |
 | Organization settings | `/orgs/[orgId]/settings/…`: general, workspaces, members and invitations, roles, teams, departments, statuses and priorities, custom fields, SLA policies, queues, channels, email domains, workflows, webhooks, plugins, AI assist, SSO, API keys, audit log, data exports, background jobs |
 | For customers | `/portal` (requester portal), `/help/[orgSlug]` (public help center), `public/ultrivly-chat.js` (embeddable chat widget; the channel settings show the snippet), `/chat/[channelId]` (widget test page) |
+| Legal | `/legal` (index), `/legal/terms`, `/legal/privacy`, `/legal/ai` (AI Use Policy), `/legal/acceptable-use`, `/legal/subprocessors` (list in `src/lib/legal.ts`), `/legal/cookies`. Company name, contacts and governing law live in `src/lib/legal.ts`. |
 
 Organizations that require two-step verification or SSO get a prompt inside the app shell when the API answers `mfa_required` or `sso_required`.
 

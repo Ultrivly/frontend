@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import { LegalLinks } from "@/components/legal";
 import { SignOutButton } from "@/components/sign-out-button";
 
 export default function Layout({ children }: LayoutProps<"/portal">) {
@@ -17,6 +18,9 @@ export default function Layout({ children }: LayoutProps<"/portal">) {
       <main className="mx-auto w-full max-w-3xl px-6 py-8">
         <Suspense>{children}</Suspense>
       </main>
+      <footer className="mt-auto border-t border-border py-6">
+        <LegalLinks />
+      </footer>
     </div>
   );
 }

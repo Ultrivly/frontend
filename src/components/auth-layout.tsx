@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { Suspense, useSyncExternalStore, type ReactNode } from "react";
+import { LegalLinks } from "@/components/legal";
 
 /** Centered single-column frame for sign-in and other account pages. */
 export function AuthLayout({ children, footer }: { children: ReactNode; footer?: ReactNode }) {
@@ -13,6 +14,7 @@ export function AuthLayout({ children, footer }: { children: ReactNode; footer?:
         </Link>
         <Suspense>{children}</Suspense>
         {footer && <div className="mt-8 text-center text-muted">{footer}</div>}
+        <LegalLinks className="mt-10" />
       </div>
     </main>
   );

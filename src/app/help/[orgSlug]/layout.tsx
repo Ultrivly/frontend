@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import { LegalLinks } from "@/components/legal";
 
 export default async function Layout({ children, params }: LayoutProps<"/help/[orgSlug]">) {
   return (
@@ -10,6 +11,9 @@ export default async function Layout({ children, params }: LayoutProps<"/help/[o
       <main className="mx-auto w-full max-w-3xl px-6 py-10">
         <Suspense>{children}</Suspense>
       </main>
+      <footer className="mt-auto border-t border-border py-6">
+        <LegalLinks />
+      </footer>
     </div>
   );
 }

@@ -471,6 +471,8 @@ export interface AiSettings {
   has_api_key: boolean;
   features: string[];
   include_internal_notes: boolean;
+  /** False when AI assist is turned off for the whole install. */
+  available: boolean;
 }
 
 export interface AiSuggestion {
