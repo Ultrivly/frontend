@@ -57,7 +57,7 @@ function FieldDialog({ field, nextPosition, onClose, onSaved }: { field?: Custom
         onSaved(); onClose();
       }, "Field saved")}>Save</Button>
     </>}>
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Field label="Label"><Input value={label} onChange={(e) => { setLabel(e.target.value); if (!field) setKey(e.target.value.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "")); }} autoFocus /></Field>
         <Field label="Key" hint="Can’t be changed later."><Input value={key} onChange={(e) => setKey(e.target.value)} disabled={Boolean(field)} /></Field>
         <Field label="Type">
@@ -66,9 +66,9 @@ function FieldDialog({ field, nextPosition, onClose, onSaved }: { field?: Custom
           </Select>
         </Field>
         <Field label="Order"><Input type="number" value={position} onChange={(e) => setPosition(Number(e.target.value))} /></Field>
-        {type === "select" && <Field label="Options" className="col-span-2"><TagInput value={options} onChange={setOptions} placeholder="Type an option and press Enter" /></Field>}
-        <Checkbox className="col-span-2" label="Required" checked={required} onChange={(e) => setRequired(e.target.checked)} />
-        {field && <Checkbox className="col-span-2" label="Archived" hint="Hide it from case forms." checked={archived} onChange={(e) => setArchived(e.target.checked)} />}
+        {type === "select" && <Field label="Options" className="sm:col-span-2"><TagInput value={options} onChange={setOptions} placeholder="Type an option and press Enter" /></Field>}
+        <Checkbox className="sm:col-span-2" label="Required" checked={required} onChange={(e) => setRequired(e.target.checked)} />
+        {field && <Checkbox className="sm:col-span-2" label="Archived" hint="Hide it from case forms." checked={archived} onChange={(e) => setArchived(e.target.checked)} />}
       </div>
     </Dialog>
   );

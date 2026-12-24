@@ -14,5 +14,5 @@ export function Loadable({ error, loading, children }: { error?: ApiError; loadi
 }
 
 export function RowActions({ children }: { children: ReactNode }) {
-  return <div className="flex justify-end gap-1 whitespace-nowrap">{children}</div>;
+  return <div className="row-actions -mx-2.5 flex flex-wrap gap-1 whitespace-nowrap sm:mx-0 sm:flex-nowrap sm:justify-end">{children}</div>;
 }

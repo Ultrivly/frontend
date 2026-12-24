@@ -48,7 +48,37 @@ export function CaseTable({
 
   return (
     <>
-      <div className="overflow-x-auto rounded-lg border border-border bg-surface">
+      {/* Below lg, seven columns don't fit: show each case as a two-line row instead. */}
+      <ul className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface lg:hidden">
+        {rows.map((c) => {
+          const requester = contacts?.get(c.requester_contact_id);
+          return (
+            <li key={c.id}>
+              <Link href={`/orgs/${orgId}/cases/${c.id}`} className="flex flex-col gap-1.5 px-4 py-3 hover:bg-hover active:bg-hover">
+                <span className="flex items-baseline justify-between gap-3">
+                  <span className="line-clamp-2 min-w-0 break-words font-medium">{c.subject}</span>
+                  <time dateTime={c.updated_at} className="shrink-0 text-xs text-muted">
+                    {timeAgo(c.updated_at)}
+                  </time>
+                </span>
+                <span className="truncate text-xs text-muted">
+                  <span className="font-mono">#{c.number}</span> · {requester ? requester.display_name || requester.email : "…"} ·{" "}
+                  {c.assignee_user_id ? memberName(c.assignee_user_id) : "Unassigned"}
+                </span>
+                <span className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+                  <StatusBadge status={c.status} category={c.status_category} settings={settings} />
+                  <PriorityBadge priority={c.priority} settings={settings} />
+                  {c.sla_breached_at && <Badge tone="danger">SLA breached</Badge>}
+                  {c.tags.slice(0, 3).map((t) => (
+                    <Badge key={t}>{t}</Badge>
+                  ))}
+                </span>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+      <div className="hidden overflow-x-auto rounded-lg border border-border bg-surface lg:block">
         <table className="w-full min-w-[56rem] table-fixed border-collapse text-left">
           <thead className="text-xs text-muted">
             <tr className="border-b border-border">

@@ -294,7 +294,7 @@ function AuthenticatorCard({ me }: { me: Me }) {
             ) : (
               <div className="size-[180px] animate-pulse rounded-md bg-hover" />
             )}
-            <div className="flex min-w-0 max-w-sm flex-1 flex-col gap-4">
+            <div className="flex w-full min-w-0 max-w-sm flex-col gap-4 sm:w-auto sm:flex-1">
               <p>Scan the code with your app, or enter this key by hand:</p>
               <SecretValue value={enrollment.secret} label="Setup key" />
               {error && <Alert>{error}</Alert>}
@@ -408,8 +408,8 @@ function PasskeysCard({ me }: { me: Me }) {
       {passkeys.data && passkeys.data.length > 0 && (
         <ul className="divide-y divide-border">
           {passkeys.data.map((p) => (
-            <li key={p.id} className="flex items-center justify-between py-2.5 first:pt-0 last:pb-0">
-              <div>
+            <li key={p.id} className="flex items-center justify-between gap-4 py-2.5 first:pt-0 last:pb-0">
+              <div className="min-w-0 break-words">
                 <p className="font-medium">{p.label}</p>
                 <p className="text-xs text-muted">
                   Added {dateTime(p.created_at)} · {p.last_used_at ? `last used ${timeAgo(p.last_used_at)}` : "never used"}
@@ -504,7 +504,7 @@ function SessionsCard() {
                 {describeAgent(s.user_agent)}{" "}
                 {s.current && <Badge tone="accent">This browser</Badge>}
               </p>
-              <p className="truncate text-xs text-muted">
+              <p className="break-words text-xs text-muted">
                 {s.ip_address ?? "Unknown IP"} · signed in {dateTime(s.created_at)} with {s.method} · active {timeAgo(s.last_seen_at)}
               </p>
             </div>

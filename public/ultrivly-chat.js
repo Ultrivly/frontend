@@ -44,7 +44,7 @@
     "<style>" +
     ":host{all:initial}*{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif;font-size:14px}" +
     ".btn{width:56px;height:56px;border-radius:50%;border:0;background:" + color + ";color:#fff;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.2);display:flex;align-items:center;justify-content:center}" +
-    ".panel{position:absolute;right:0;bottom:68px;width:340px;max-width:calc(100vw - 40px);height:460px;max-height:calc(100vh - 110px);background:#fff;color:#18181b;border:1px solid #e4e4e7;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.18);display:none;flex-direction:column;overflow:hidden}" +
+    ".panel{position:absolute;right:0;bottom:68px;width:340px;max-width:calc(100vw - 40px);height:460px;max-height:calc(100vh - 110px);max-height:calc(100dvh - 110px);background:#fff;color:#18181b;border:1px solid #e4e4e7;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.18);display:none;flex-direction:column;overflow:hidden}" +
     ".panel.open{display:flex}.head{padding:14px 16px;background:" + color + ";color:#fff;font-weight:600}" +
     ".body{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px;background:#fafafa}" +
     ".msg{max-width:80%;padding:8px 11px;border-radius:12px;white-space:pre-wrap;word-wrap:break-word;line-height:1.4}" +
@@ -53,6 +53,7 @@
     "form{display:flex;flex-direction:column;gap:8px;padding:12px;border-top:1px solid #e4e4e7;background:#fff}" +
     "input,textarea{width:100%;border:1px solid #e4e4e7;border-radius:8px;padding:8px 10px;outline:none;resize:none;color:#18181b;background:#fff}input:focus,textarea:focus{border-color:" + color + "}" +
     ".send{border:0;border-radius:8px;padding:9px;background:" + color + ";color:#fff;font-weight:600;cursor:pointer}.send:disabled{opacity:.6}" +
+    "@media (pointer:coarse){input,textarea{font-size:16px}.send{padding:12px}}@media (max-width:480px){.panel{width:calc(100vw - 40px);height:560px}}" +
     ".err{color:#dc2626;font-size:12px}.hint{color:#71717a;font-size:12px;text-align:center;padding:16px}" +
     "@media (prefers-reduced-motion:no-preference){.panel.open{animation:pop .16s ease-out}}@keyframes pop{from{opacity:0;transform:translateY(6px) scale(.98)}}" +
     "</style>" +

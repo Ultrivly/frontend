@@ -17,7 +17,7 @@ export function ChatTest() {
   const local = useSyncExternalStore(noSubscribe, () => ["localhost", "127.0.0.1"].includes(window.location.hostname), () => false);
   const api = !origin ? "" : local ? origin.replace(/\/\/(localhost|127\.0\.0\.1)/, (_, h) => `//${h === "localhost" ? "127.0.0.1" : "localhost"}`) : origin;
   return (
-    <main className="mx-auto max-w-xl px-6 py-16">
+    <main className="mx-auto max-w-xl px-4 py-16 sm:px-6">
       <h1 className="text-xl font-semibold tracking-tight">Chat widget test page</h1>
       <p className="mt-2 text-muted">
         The chat button is in the bottom-right corner. Messages you send create a real case. This only works if{" "}

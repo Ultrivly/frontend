@@ -145,7 +145,7 @@ export function SignInForm() {
       {GOOGLE && (
         <a
           href={`/auth/oidc/start?provider=google&redirect_to=${encodeURIComponent(next)}`}
-          className="inline-flex h-9 items-center justify-center rounded-md border border-border bg-surface font-medium hover:bg-hover"
+          className="inline-flex h-9 pointer-coarse:h-10 items-center justify-center rounded-md border border-border bg-surface font-medium hover:bg-hover"
         >
           Continue with Google
         </a>

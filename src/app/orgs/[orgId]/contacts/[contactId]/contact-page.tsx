@@ -22,12 +22,12 @@ export function ContactPage() {
   const [editing, setEditing] = useState(false);
   const { busy, run } = useAction();
 
-  if (contact.error) return <div className="p-6"><Alert>{contact.error.status === 404 ? "This contact doesn’t exist." : contact.error.message}</Alert></div>;
-  if (!contact.data) return <div className="p-6"><Spinner /></div>;
+  if (contact.error) return <div className="p-4 sm:p-6"><Alert>{contact.error.status === 404 ? "This contact doesn’t exist." : contact.error.message}</Alert></div>;
+  if (!contact.data) return <div className="p-4 sm:p-6"><Spinner /></div>;
   const c = contact.data;
 
   return (
-    <div className="px-6 py-5">
+    <div className="px-4 py-5 sm:px-6">
       <PageHeader
         back={<Link href={`/orgs/${orgId}/contacts`} className="text-muted hover:text-foreground">← Contacts</Link>}
         title={c.display_name || c.email || "Unnamed contact"}
@@ -35,7 +35,7 @@ export function ContactPage() {
           <>
             <Link
               href={`/orgs/${orgId}/cases/new?contact=${c.id}`}
-              className="inline-flex h-9 items-center rounded-md bg-accent px-3.5 font-medium text-white hover:brightness-110"
+              className="inline-flex h-9 pointer-coarse:h-10 items-center rounded-md bg-accent px-3.5 font-medium text-white hover:brightness-110"
             >
               New case
             </Link>

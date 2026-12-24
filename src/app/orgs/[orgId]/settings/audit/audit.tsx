@@ -21,12 +21,12 @@ export function Audit() {
     <>
       <PageHeader title="Audit log" description="Security-relevant and administrative changes, newest first." />
       <div className="mb-4 flex flex-wrap gap-2">
-        <Input placeholder="Action, e.g. member.removed" value={action} onChange={(e) => setAction(e.target.value.trim())} className="w-64" aria-label="Action" />
+        <Input placeholder="Action, e.g. member.removed" value={action} onChange={(e) => setAction(e.target.value.trim())} className="w-full sm:w-64" aria-label="Action" />
         <Select value={actor} onChange={(e) => setActor(e.target.value)} aria-label="Actor">
           <option value="">Anyone</option>
           {members?.map((m) => <option key={m.user_id} value={m.user_id}>{m.display_name}</option>)}
         </Select>
-        <Input placeholder="Target ID" value={target} onChange={(e) => setTarget(e.target.value.trim())} className="w-80 font-mono text-xs" aria-label="Target ID" />
+        <Input placeholder="Target ID" value={target} onChange={(e) => setTarget(e.target.value.trim())} className="w-full font-mono sm:w-80 text-xs" aria-label="Target ID" />
       </div>
       <Loadable error={log.error} loading={log.loading}>
         {log.rows.length === 0 ? <EmptyState title="No matching events" /> : (

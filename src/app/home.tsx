@@ -37,7 +37,7 @@ export function Home() {
         </p>
         <Link
           href="/orgs/new"
-          className="inline-flex h-9 items-center justify-center rounded-md bg-accent px-3.5 font-medium text-white"
+          className="inline-flex h-9 pointer-coarse:h-10 items-center justify-center rounded-md bg-accent px-3.5 font-medium text-white"
         >
           Create an organization
         </Link>

@@ -131,17 +131,17 @@ export function CaseList() {
 
   return (
     <div className="flex flex-col">
-      <header className="sticky top-0 z-10 border-b border-border bg-background/90 backdrop-blur">
-        <div className="flex items-center justify-between gap-4 px-6 pt-5">
+      <header className="border-b border-border bg-background/90 backdrop-blur lg:sticky lg:top-0 lg:z-10">
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 px-4 pt-4 sm:px-6 lg:pt-5">
           <h1 className="text-lg font-semibold tracking-tight">Cases</h1>
-          <div className="flex items-center gap-2">
+          <div className="flex w-full flex-wrap items-center gap-2 lg:w-auto">
             <Input
               type="search"
               aria-label="Search cases"
               placeholder="Search subject and description"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-72"
+              className="w-full sm:w-auto sm:flex-1 lg:w-72 lg:flex-none"
             />
             <Button variant="secondary" onClick={() => setFiltersOpen(true)}>
               Filters
@@ -152,20 +152,20 @@ export function CaseList() {
             </Button>
             <Link
               href={`/orgs/${orgId}/cases/new`}
-              className="inline-flex h-9 items-center rounded-md bg-accent px-3.5 font-medium text-white hover:brightness-110"
+              className="inline-flex h-9 pointer-coarse:h-10 items-center max-sm:ml-auto rounded-md bg-accent px-3.5 font-medium text-white hover:brightness-110"
             >
               New case
             </Link>
           </div>
         </div>
-        <nav aria-label="Case views" className="flex gap-1 px-5 pt-3">
+        <nav aria-label="Case views" className="flex gap-1 overflow-x-auto px-2 pt-3 sm:px-4">
           {VIEWS.map((v) => (
             <button
               key={v.key}
               onClick={() => setParams({ view: v.key === "active" ? null : v.key })}
               aria-current={view === v.key ? "page" : undefined}
               className={cx(
-                "-mb-px border-b-2 px-2.5 pb-2.5 pt-1 transition-colors",
+                "shrink-0 whitespace-nowrap border-b-2 px-2.5 pb-2.5 pt-1 transition-colors pointer-coarse:pt-2",
                 view === v.key ? "border-accent font-medium text-foreground" : "border-transparent text-muted hover:text-foreground",
               )}
             >
@@ -175,7 +175,7 @@ export function CaseList() {
         </nav>
       </header>
 
-      <div className="px-6 py-4">
+      <div className="px-4 py-4 sm:px-6">
         {extraCount > 0 && (
           <div className="mb-3 flex items-center gap-2 text-muted">
             <span>
@@ -261,7 +261,7 @@ function FiltersDialog({
         </>
       }
     >
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Field label="Workspace">
           <Select value={f.workspace_id ?? ""} onChange={(e) => set({ workspace_id: e.target.value || undefined })}>
             <option value="">Any</option>
@@ -316,10 +316,10 @@ function FiltersDialog({
             onChange={(e) => set({ created_before: e.target.value ? new Date(e.target.value).toISOString() : undefined })}
           />
         </Field>
-        <Field label="Tags" hint="Cases with all of these tags." className="col-span-2">
+        <Field label="Tags" hint="Cases with all of these tags." className="sm:col-span-2">
           <TagInput value={f.tags ?? []} onChange={(tags) => set({ tags: tags.length ? tags : undefined })} placeholder="Type a tag and press Enter" />
         </Field>
-        <div className="col-span-2">
+        <div className="sm:col-span-2">
           <p className="mb-2 font-medium">Status</p>
           <CheckboxGroup
             columns={3}
@@ -328,7 +328,7 @@ function FiltersDialog({
             onChange={(status) => set({ status: status.length ? status : undefined })}
           />
         </div>
-        <div className="col-span-2">
+        <div className="sm:col-span-2">
           <p className="mb-2 font-medium">Priority</p>
           <CheckboxGroup
             columns={4}
@@ -338,7 +338,7 @@ function FiltersDialog({
           />
         </div>
         <Checkbox
-          className="col-span-2"
+          className="sm:col-span-2"
           label="Only cases that breached their SLA"
           checked={f.sla_breached ?? false}
           onChange={(e) => set({ sla_breached: e.target.checked || undefined })}

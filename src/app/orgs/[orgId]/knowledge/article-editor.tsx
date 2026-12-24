@@ -18,8 +18,8 @@ export function ArticleEditor() {
   const { articleId } = useParams<{ articleId?: string }>();
   const { orgId } = useOrg();
   const article = useApi<Article>(articleId ? `${org(orgId)}/kb/articles/${articleId}` : null, "article");
-  if (articleId && article.error) return <div className="p-6"><Alert>{article.error.status === 404 ? "This article doesn’t exist." : article.error.message}</Alert></div>;
-  if (articleId && !article.data) return <div className="p-6"><Spinner /></div>;
+  if (articleId && article.error) return <div className="p-4 sm:p-6"><Alert>{article.error.status === 404 ? "This article doesn’t exist." : article.error.message}</Alert></div>;
+  if (articleId && !article.data) return <div className="p-4 sm:p-6"><Spinner /></div>;
   return <Editor key={article.data?.updated_at ?? "new"} article={article.data} onSaved={(a) => article.mutate(a, { revalidate: false })} />;
 }
 
@@ -66,7 +66,7 @@ function Editor({ article, onSaved }: { article?: Article; onSaved: (a: Article)
     }, state === "published" ? "Article published" : state === "archived" ? "Article archived" : "Moved back to draft");
 
   return (
-    <div className="mx-auto max-w-4xl px-6 py-5">
+    <div className="mx-auto max-w-4xl px-4 py-5 sm:px-6">
       <PageHeader
         back={<Link href={`/orgs/${orgId}/knowledge`} className="text-muted hover:text-foreground">← Knowledge base</Link>}
         title={
@@ -105,7 +105,7 @@ function Editor({ article, onSaved }: { article?: Article; onSaved: (a: Article)
         }
       />
       <div className="flex flex-col gap-4">
-        <div className="grid grid-cols-[1fr_14rem] gap-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-[1fr_14rem]">
           <Field label="Title">
             <Input
               value={title}
@@ -120,7 +120,7 @@ function Editor({ article, onSaved }: { article?: Article; onSaved: (a: Article)
             <Input value={slug} onChange={(e) => { setSlugEdited(true); setSlug(slugify(e.target.value)); }} />
           </Field>
         </div>
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field label="Visibility" hint={visibility === "public" ? "Shown in the help center once published." : "Only signed-in agents can read it."}>
             <Select value={visibility} onChange={(e) => setVisibility(e.target.value as typeof visibility)}>
               <option value="public">Public</option>
@@ -135,14 +135,14 @@ function Editor({ article, onSaved }: { article?: Article; onSaved: (a: Article)
           </Field>
         </div>
         <div>
-          <div className="mb-2 flex items-center justify-between">
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
             <Tabs value={mode} onChange={setMode} tabs={[{ value: "write", label: "Write" }, { value: "preview", label: "Preview" }]} />
             <span className="text-xs text-muted">Markdown supported</span>
           </div>
           {mode === "write" ? (
             <Textarea value={body} onChange={(e) => setBody(e.target.value)} rows={20} className="w-full font-mono text-[13px]" aria-label="Article body" />
           ) : (
-            <div className="min-h-64 rounded-md border border-border bg-surface p-5">
+            <div className="min-h-64 rounded-md border border-border bg-surface p-4 sm:p-5">
               {body.trim() ? <Markdown>{body}</Markdown> : <p className="text-muted">Nothing to preview yet.</p>}
             </div>
           )}

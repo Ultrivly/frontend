@@ -26,7 +26,7 @@ export function Plugins() {
           <section>
             <h2 className="mb-3 font-semibold">Installed</h2>
             {installs.data?.length === 0 ? <p className="text-muted">Nothing installed yet.</p> : (
-              <div className="grid gap-3 md:grid-cols-2">
+              <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                 {installs.data?.map((p) => (
                   <Card key={p.id} title={<span className="flex items-center gap-2">{p.name} <Badge>{p.kind === "builtin" ? "Built in" : `v${p.manifest.version}`}</Badge></span>}
                     description={p.base_url ?? p.plugin_key}
@@ -44,7 +44,7 @@ export function Plugins() {
           </section>
           <section>
             <h2 className="mb-3 font-semibold">Available</h2>
-            <div className="grid gap-3 md:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
               {catalogue?.map((m) => (
                 <Card key={m.key} title={m.name} actions={<Button size="sm" onClick={() => setInstalling(m)}>Install</Button>}>
                   <p className="text-muted">{m.actions.map((a) => a.name).join(", ") || "No actions"}</p>

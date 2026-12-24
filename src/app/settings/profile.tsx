@@ -36,8 +36,8 @@ export function ProfileSettings() {
               ["Name", u.display_name],
               [
                 "Email",
-                <span key="e" className="inline-flex items-center gap-2">
-                  {u.email}
+                <span key="e" className="inline-flex max-w-full flex-wrap items-center gap-x-2 gap-y-1">
+                  <span className="min-w-0 break-words">{u.email}</span>
                   {u.email_verified ? <Badge tone="success">Verified</Badge> : <Badge tone="warning">Unverified</Badge>}
                 </span>,
               ],

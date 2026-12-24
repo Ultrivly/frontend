@@ -105,8 +105,8 @@ export function RequesterPicker({ value, onChange }: { value: RequesterValue | n
 
   if (value && "contact" in value) {
     return (
-      <div className="flex h-9 items-center justify-between rounded-md border border-border bg-surface px-3">
-        <span className="truncate">
+      <div className="flex h-9 items-center justify-between gap-3 pointer-coarse:h-10 rounded-md border border-border bg-surface px-3">
+        <span className="min-w-0 truncate">
           {value.contact.display_name} <span className="text-muted">{value.contact.email}</span>
         </span>
         <button type="button" className="text-muted hover:text-foreground" onClick={() => onChange(null)}>

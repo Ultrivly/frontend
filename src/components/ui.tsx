@@ -6,6 +6,7 @@ import {
   useRef,
   useState,
   type ButtonHTMLAttributes,
+  type CSSProperties,
   type InputHTMLAttributes,
   type ReactNode,
   type SelectHTMLAttributes,
@@ -33,7 +34,7 @@ export function Button({
       className={cx(
         "inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-md font-medium transition-colors",
         "disabled:cursor-not-allowed disabled:opacity-60",
-        size === "md" ? "h-9 px-3.5" : "h-7 px-2.5 text-xs",
+        size === "md" ? "h-9 px-3.5 pointer-coarse:h-10" : "h-7 px-2.5 text-xs pointer-coarse:h-9",
         variant === "primary" && "bg-accent text-white hover:brightness-110",
         variant === "secondary" && "border border-border bg-surface hover:bg-hover",
         variant === "ghost" && "text-muted hover:bg-hover hover:text-foreground",
@@ -60,7 +61,7 @@ export function Field({
   className?: string;
 }) {
   return (
-    <label className={cx("flex flex-col gap-1.5", className)}>
+    <label className={cx("flex min-w-0 flex-col gap-1.5", className)}>
       <span className="font-medium">{label}</span>
       {children}
       {hint && !error && <span className="text-xs text-muted">{hint}</span>}
@@ -73,7 +74,7 @@ const control =
   "rounded-md border border-border bg-surface outline-none transition-colors placeholder:text-muted focus:border-accent aria-[invalid=true]:border-danger disabled:opacity-60";
 
 export function Input({ className, ...props }: InputHTMLAttributes<HTMLInputElement>) {
-  return <input {...props} className={cx("h-9 px-3", control, className)} />;
+  return <input {...props} className={cx("h-9 min-w-0 px-3 pointer-coarse:h-10", control, className)} />;
 }
 
 export function Textarea({ className, ...props }: TextareaHTMLAttributes<HTMLTextAreaElement>) {
@@ -81,7 +82,7 @@ export function Textarea({ className, ...props }: TextareaHTMLAttributes<HTMLTex
 }
 
 export function Select({ className, ...props }: SelectHTMLAttributes<HTMLSelectElement>) {
-  return <select {...props} className={cx("h-9 px-2", control, className)} />;
+  return <select {...props} className={cx("h-9 min-w-0 max-w-full px-2 pointer-coarse:h-10", control, className)} />;
 }
 
 export function Checkbox({
@@ -92,8 +93,8 @@ export function Checkbox({
 }: InputHTMLAttributes<HTMLInputElement> & { label: ReactNode; hint?: ReactNode }) {
   return (
     <label className={cx("flex items-start gap-2.5", className)}>
-      <input type="checkbox" {...props} className="mt-0.5 size-4 accent-[var(--accent)]" />
-      <span>
+      <input type="checkbox" {...props} className="mt-0.5 size-4 shrink-0 accent-[var(--accent)]" />
+      <span className="min-w-0 break-words">
         <span className="font-medium">{label}</span>
         {hint && <span className="block text-xs text-muted">{hint}</span>}
       </span>
@@ -122,6 +123,8 @@ export function Switch({
       onClick={() => onChange(!checked)}
       className={cx(
         "relative inline-flex h-5 w-9 shrink-0 rounded-full transition-colors disabled:opacity-60",
+        // A larger invisible hit area for fingers.
+        "pointer-coarse:after:absolute pointer-coarse:after:-inset-3",
         checked ? "bg-accent" : "bg-border",
       )}
     >
@@ -164,7 +167,7 @@ export function TagInput({
           <button
             type="button"
             aria-label={`Remove ${t}`}
-            className="text-muted hover:text-foreground"
+            className="text-muted hover:text-foreground pointer-coarse:-my-1 pointer-coarse:-mr-1.5 pointer-coarse:px-2.5 pointer-coarse:py-1.5 pointer-coarse:text-base pointer-coarse:leading-none"
             onClick={() => onChange(value.filter((v) => v !== t))}
           >
             ×
@@ -191,7 +194,7 @@ export function TagInput({
   );
 }
 
-/** A grid of checkboxes for picking several values from a known list. */
+/** A grid of checkboxes for picking several values from a known list. Phones get fewer columns. */
 export function CheckboxGroup({
   options,
   value,
@@ -204,7 +207,13 @@ export function CheckboxGroup({
   columns?: number;
 }) {
   return (
-    <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}>
+    <div
+      className={cx(
+        "grid gap-2 pointer-coarse:gap-y-3 sm:grid-cols-[repeat(var(--columns),minmax(0,1fr))]",
+        columns > 2 ? "grid-cols-2" : "grid-cols-1",
+      )}
+      style={{ "--columns": columns } as CSSProperties}
+    >
       {options.map((o) => (
         <Checkbox
           key={o.value}
@@ -272,7 +281,7 @@ export function Badge({
 
 export function EmptyState({ title, children, action }: { title: string; children?: ReactNode; action?: ReactNode }) {
   return (
-    <div className="rounded-lg border border-dashed border-border px-6 py-12 text-center">
+    <div className="rounded-lg border border-dashed border-border px-4 py-12 sm:px-6 text-center">
       <p className="font-medium">{title}</p>
       {children && <div className="mx-auto mt-1 max-w-md text-muted">{children}</div>}
       {action && <div className="mt-4">{action}</div>}
@@ -297,11 +306,11 @@ export function PageHeader({
     <header className="mb-6">
       {back && <div className="mb-3">{back}</div>}
       <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="min-w-0">
+        <div className="min-w-0 break-words">
           <h1 className="text-lg font-semibold tracking-tight">{title}</h1>
           {description && <p className="mt-1 max-w-2xl text-muted">{description}</p>}
         </div>
-        {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
+        {actions && <div className="flex flex-wrap items-center gap-2 sm:shrink-0">{actions}</div>}
       </div>
     </header>
   );
@@ -315,26 +324,33 @@ export function Card({ title, description, children, actions, className }: {
   className?: string;
 }) {
   return (
-    <section className={cx("rounded-lg border border-border bg-surface", className)}>
+    <section className={cx("min-w-0 rounded-lg border border-border bg-surface", className)}>
       {(title || actions) && (
-        <div className="flex items-start justify-between gap-4 border-b border-border px-5 py-3.5">
-          <div>
+        <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2 border-b border-border px-4 py-3.5 sm:flex-nowrap sm:px-5">
+          <div className="min-w-0 break-words">
             {title && <h2 className="font-semibold">{title}</h2>}
             {description && <p className="mt-0.5 text-muted">{description}</p>}
           </div>
           {actions}
         </div>
       )}
-      <div className="p-5">{children}</div>
+      <div className="p-4 sm:p-5">{children}</div>
     </section>
   );
 }
 
-/** A plain bordered table. Columns are given as headers; rows are children. */
+/**
+ * A plain bordered table. Columns are given as headers; rows are children.
+ * On phones each row stacks into a block, with every cell after the first
+ * labelled by its column header (see .stack-table in globals.css).
+ */
 export function Table({ headers, children }: { headers: ReactNode[]; children: ReactNode }) {
+  const labels = Object.fromEntries(
+    headers.map((h, i) => [`--col-${i + 1}`, JSON.stringify(typeof h === "string" ? h : "")]),
+  ) as CSSProperties;
   return (
     <div className="overflow-x-auto rounded-lg border border-border bg-surface">
-      <table className="w-full border-collapse text-left">
+      <table style={labels} className="stack-table w-full border-collapse text-left">
         <thead className="text-xs text-muted">
           <tr className="border-b border-border">
             {headers.map((h, i) => (
@@ -359,10 +375,10 @@ export function Tabs<T extends string>({
 }: {
   value: T;
   onChange: (value: T) => void;
-  tabs: { value: T; label: ReactNode }[];
+  tabs: { value: T; label: ReactNode; className?: string }[];
 }) {
   return (
-    <div role="tablist" className="flex gap-1 border-b border-border">
+    <div role="tablist" className="flex gap-1 overflow-x-auto border-b border-border">
       {tabs.map((t) => (
         <button
           key={t.value}
@@ -370,7 +386,8 @@ export function Tabs<T extends string>({
           aria-selected={value === t.value}
           onClick={() => onChange(t.value)}
           className={cx(
-            "-mb-px border-b-2 px-2.5 pb-2 pt-1 transition-colors",
+            "shrink-0 whitespace-nowrap border-b-2 px-2.5 pb-2 pt-1 transition-colors pointer-coarse:py-2.5",
+            t.className,
             value === t.value
               ? "border-accent font-medium text-foreground"
               : "border-transparent text-muted hover:text-foreground",
@@ -442,14 +459,14 @@ export function Dialog({
     >
       {open && (
         <div className="flex max-h-[85dvh] flex-col">
-          <div className="px-5 pt-5">
+          <div className="break-words px-4 pt-5 sm:px-5">
             <h2 id={titleId} className="text-base font-semibold">
               {title}
             </h2>
             {description && <p className="mt-1 text-muted">{description}</p>}
           </div>
-          {children && <div className="overflow-y-auto px-5 py-4">{children}</div>}
-          {footer && <div className="flex justify-end gap-2 border-t border-border px-5 py-3">{footer}</div>}
+          {children && <div className="overflow-y-auto overscroll-contain px-4 py-4 sm:px-5">{children}</div>}
+          {footer && <div className="flex flex-wrap justify-end gap-2 border-t border-border px-4 py-3 sm:px-5">{footer}</div>}
         </div>
       )}
     </dialog>
@@ -483,7 +500,7 @@ export function SecretValue({ value, label = "Secret" }: { value: string; label?
 
 export function KeyValue({ items }: { items: [ReactNode, ReactNode][] }) {
   return (
-    <dl className="grid grid-cols-[max-content_1fr] gap-x-6 gap-y-2">
+    <dl className="grid grid-cols-[max-content_1fr] gap-x-4 gap-y-2 sm:gap-x-6">
       {items.map(([k, v], i) => (
         <div key={i} className="contents">
           <dt className="text-muted">{k}</dt>

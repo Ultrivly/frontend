@@ -21,11 +21,11 @@ export function Jobs() {
   return (
     <>
       <PageHeader title="Background jobs" description="Email sending, webhooks, workflows and exports run in the background. Jobs that keep failing end up dead and can be retried." />
-      <div className="mb-4 flex gap-2">
+      <div className="mb-4 flex flex-wrap gap-2">
         <Select value={state} onChange={(e) => setState(e.target.value)} aria-label="State">
           <option value="">Any state</option><option value="queued">Queued</option><option value="running">Running</option><option value="succeeded">Succeeded</option><option value="dead">Dead</option>
         </Select>
-        <Input placeholder="Kind, e.g. email" value={kind} onChange={(e) => setKind(e.target.value.trim())} className="w-56" aria-label="Kind" />
+        <Input placeholder="Kind, e.g. email" value={kind} onChange={(e) => setKind(e.target.value.trim())} className="w-56 max-w-full flex-1 sm:flex-none" aria-label="Kind" />
       </div>
       <Loadable error={jobs.error} loading={jobs.loading}>
         {jobs.rows.length === 0 ? <EmptyState title={state === "dead" ? "No dead jobs" : "No jobs"}>{state === "dead" && "Everything that failed has been retried or succeeded."}</EmptyState> : (

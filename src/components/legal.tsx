@@ -31,7 +31,7 @@ export function Section({ id, title, children }: { id: string; title: string; ch
 /** Links to every legal page, for page footers outside the /legal section. */
 export function LegalLinks({ className = "" }: { className?: string }) {
   return (
-    <nav aria-label="Legal" className={`flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs text-muted ${className}`}>
+    <nav aria-label="Legal" className={`flex flex-wrap justify-center gap-x-4 gap-y-1 px-4 text-xs text-muted pointer-coarse:gap-y-3 ${className}`}>
       {LEGAL_PAGES.map((p) => (
         <Link key={p.href} href={p.href} className="hover:text-foreground hover:underline">
           {p.title}

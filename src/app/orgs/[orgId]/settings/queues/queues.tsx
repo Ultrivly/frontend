@@ -85,7 +85,7 @@ function QueueDialog({ queue, count, onClose, onSaved }: { queue?: Queue; count:
         onSaved(); onClose();
       }, "Queue saved")}>Save</Button>
     </>}>
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Field label="Name"><Input value={name} onChange={(e) => setName(e.target.value)} autoFocus /></Field>
         <Field label="Workspace">
           <Select value={ws} onChange={(e) => setWorkspaceId(e.target.value)}>
@@ -99,12 +99,12 @@ function QueueDialog({ queue, count, onClose, onSaved }: { queue?: Queue; count:
           </Select>
         </Field>
         <Field label="Order in sidebar"><Input type="number" value={position} onChange={(e) => setPosition(Number(e.target.value))} /></Field>
-        <div className="col-span-2"><p className="mb-2 font-medium">Statuses <span className="font-normal text-muted">(any, if none picked)</span></p>
+        <div className="sm:col-span-2"><p className="mb-2 font-medium">Statuses <span className="font-normal text-muted">(any, if none picked)</span></p>
           <CheckboxGroup columns={3} options={(settings?.statuses ?? []).map((s) => ({ value: s.key, label: s.label }))} value={statuses} onChange={setStatuses} /></div>
-        <div className="col-span-2"><p className="mb-2 font-medium">Priorities</p>
+        <div className="sm:col-span-2"><p className="mb-2 font-medium">Priorities</p>
           <CheckboxGroup columns={4} options={(settings?.priorities ?? []).map((p) => ({ value: p.key, label: p.label }))} value={priorities} onChange={setPriorities} /></div>
-        <Field label="Tags" hint="Cases with all of these tags." className="col-span-2"><TagInput value={tags} onChange={setTags} /></Field>
-        <Checkbox className="col-span-2" label="Only unassigned cases" checked={unassigned} onChange={(e) => setUnassigned(e.target.checked)} />
+        <Field label="Tags" hint="Cases with all of these tags." className="sm:col-span-2"><TagInput value={tags} onChange={setTags} /></Field>
+        <Checkbox className="sm:col-span-2" label="Only unassigned cases" checked={unassigned} onChange={(e) => setUnassigned(e.target.checked)} />
       </div>
     </Dialog>
   );

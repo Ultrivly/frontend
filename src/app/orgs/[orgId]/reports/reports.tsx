@@ -7,6 +7,7 @@ import { useApi, useCaseSettings, useTeams, useWorkspaces } from "@/lib/api/hook
 import type { Bucket, ReportSummary } from "@/lib/api/types";
 import { withQuery } from "@/lib/api/client";
 import { useMemberName, useOrg } from "@/lib/org-context";
+import { SM, useMediaQuery } from "@/lib/use-media-query";
 
 const day = (d: Date) => d.toISOString().slice(0, 10);
 
@@ -35,7 +36,7 @@ export function Reports() {
   const def = (k: string) => r?.definitions[k];
 
   return (
-    <div className="px-6 py-5">
+    <div className="px-4 py-5 sm:px-6">
       <PageHeader title="Reports" />
       <div className="mb-6 flex flex-wrap items-end gap-3">
         <Field label="From"><Input type="date" value={from} max={to} onChange={(e) => setFrom(e.target.value)} /></Field>
@@ -55,7 +56,7 @@ export function Reports() {
         <Spinner />
       ) : (
         <div className="flex flex-col gap-6">
-          <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
             <Stat label="Cases created" value={r.created.toLocaleString()} title={def("created")} />
             <Stat label="Cases resolved" value={r.resolved.toLocaleString()} title={def("resolved")} />
             <Stat label="First response" value={hours(r.first_response_hours.median)} sub={`median · average ${hours(r.first_response_hours.average)}`} title={def("first_response_hours")} />
@@ -73,7 +74,7 @@ export function Reports() {
 
 function Stat({ label, value, sub, title }: { label: string; value: string; sub?: string; title?: string }) {
   return (
-    <div className="rounded-lg border border-border bg-surface p-4" title={title}>
+    <div className="rounded-lg border border-border bg-surface p-3 sm:p-4" title={title}>
       <p className="text-muted">{label}</p>
       <p className="mt-1 text-2xl font-semibold tracking-tight tabular-nums">{value}</p>
       {sub && <p className="mt-0.5 text-xs text-muted">{sub}</p>}
@@ -89,7 +90,9 @@ const SERIES = [
 function DailyChart({ daily }: { daily: ReportSummary["daily"] }) {
   const [hover, setHover] = useState<number | null>(null);
   const [asTable, setAsTable] = useState(false);
-  const W = 800, H = 220, L = 36, R = 12, T = 12, B = 24;
+  // The drawing scales to its container, so a phone gets a narrower one to keep labels readable.
+  const wide = useMediaQuery(SM);
+  const W = wide ? 800 : 360, H = 220, L = 36, R = 12, T = 12, B = 24;
   const max = Math.max(1, ...daily.flatMap((d) => [d.created, d.resolved]));
   const niceMax = Math.ceil(max / 5) * 5 || 5;
   const x = (i: number) => L + (daily.length <= 1 ? 0 : (i / (daily.length - 1)) * (W - L - R));
@@ -184,7 +187,7 @@ function Breakdowns({ r }: { r: ReportSummary }) {
     [r, settings, teams, memberName],
   );
   return (
-    <div className="grid gap-4 lg:grid-cols-2">
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
       {sections.map((s) => (
         <Card key={s.title} title={s.title} description={s.def}>
           <BarList data={s.data} label={s.label} />
@@ -201,7 +204,7 @@ function BarList({ data, label }: { data: Bucket[]; label: (k: string | null) =>
   return (
     <ul className="flex flex-col gap-2">
       {sorted.map((d) => (
-        <li key={d.key ?? "none"} className="grid grid-cols-[8rem_1fr_3rem] items-center gap-3" title={`${label(d.key)}: ${d.count}`}>
+        <li key={d.key ?? "none"} className="grid grid-cols-[6.5rem_1fr_2.5rem] sm:grid-cols-[8rem_1fr_3rem] items-center gap-3" title={`${label(d.key)}: ${d.count}`}>
           <span className="truncate">{label(d.key)}</span>
           <span className="h-2 rounded-r bg-hover">
             <span className="block h-2 rounded-r" style={{ width: `${(d.count / max) * 100}%`, background: "var(--series-1)" }} />

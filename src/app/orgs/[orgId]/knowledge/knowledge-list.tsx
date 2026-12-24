@@ -41,7 +41,7 @@ export function KnowledgeList() {
   const categoryName = (id: string | null) => categories.data?.find((c) => c.id === id)?.name ?? "—";
 
   return (
-    <div className="px-6 py-5">
+    <div className="px-4 py-5 sm:px-6">
       <PageHeader
         title="Knowledge base"
         description={
@@ -58,14 +58,14 @@ export function KnowledgeList() {
         actions={
           <>
             <Button variant="secondary" onClick={() => setManaging(true)}>Categories</Button>
-            <Link href={`/orgs/${orgId}/knowledge/new`} className="inline-flex h-9 items-center rounded-md bg-accent px-3.5 font-medium text-white hover:brightness-110">
+            <Link href={`/orgs/${orgId}/knowledge/new`} className="inline-flex h-9 pointer-coarse:h-10 items-center rounded-md bg-accent px-3.5 font-medium text-white hover:brightness-110">
               New article
             </Link>
           </>
         }
       />
       <div className="mb-4 flex flex-wrap gap-2">
-        <Input type="search" placeholder="Search articles" value={search} onChange={(e) => setSearch(e.target.value)} className="w-64" aria-label="Search articles" />
+        <Input type="search" placeholder="Search articles" value={search} onChange={(e) => setSearch(e.target.value)} className="w-full sm:w-64" aria-label="Search articles" />
         <Select value={state} onChange={(e) => setState(e.target.value)} aria-label="State">
           <option value="">Any state</option>
           <option value="draft">Draft</option>
@@ -134,7 +134,7 @@ function CategoriesDialog({ onClose }: { onClose: () => void }) {
           {sorted.map((c) =>
             editing?.id === c.id ? (
               <li key={c.id} className="flex gap-2 py-2">
-                <Input value={editing.name} onChange={(e) => setEditing({ ...editing, name: e.target.value })} className="flex-1" />
+                <Input value={editing.name} onChange={(e) => setEditing({ ...editing, name: e.target.value })} className="w-0 flex-1" />
                 <Input type="number" value={editing.position} onChange={(e) => setEditing({ ...editing, position: Number(e.target.value) })} className="w-20" aria-label="Position" />
                 <Button
                   disabled={busy}
@@ -151,8 +151,8 @@ function CategoriesDialog({ onClose }: { onClose: () => void }) {
               </li>
             ) : (
               <li key={c.id} className="flex items-center justify-between py-2">
-                <span>{c.name} <span className="text-xs text-muted">#{c.position}</span></span>
-                <span className="flex gap-1">
+                <span className="min-w-0 break-words">{c.name} <span className="text-xs text-muted">#{c.position}</span></span>
+                <span className="flex shrink-0 gap-1">
                   <Button size="sm" variant="ghost" onClick={() => setEditing({ id: c.id, name: c.name, position: c.position })}>Rename</Button>
                   <Button size="sm" variant="ghost" onClick={() => setDeleting(c)}>Delete</Button>
                 </span>

@@ -35,6 +35,7 @@ import type {
 import { CHANNEL_LABELS } from "@/lib/api/types";
 import { dateTime, timeAgo } from "@/lib/format";
 import { useMemberName, useOrg } from "@/lib/org-context";
+import { LG, useMediaQuery } from "@/lib/use-media-query";
 
 function formatBytes(n: number) {
   if (n < 1024) return `${n} B`;
@@ -63,13 +64,13 @@ export function CaseView() {
 
   if (kase.error) {
     return (
-      <div className="flex flex-col gap-4 px-6 py-5">
+      <div className="flex flex-col gap-4 px-4 py-5 sm:px-6">
         {back}
         <Alert>{kase.error.status === 404 ? "This case doesn’t exist, or you can’t see it." : kase.error.message}</Alert>
       </div>
     );
   }
-  if (!kase.data) return <div className="px-6 py-5"><Spinner /></div>;
+  if (!kase.data) return <div className="px-4 py-5 sm:px-6"><Spinner /></div>;
 
   return <CaseDetail c={kase.data} base={base} back={back} onDeleted={setDeletedUntil} />;
 }
@@ -77,7 +78,7 @@ export function CaseView() {
 function DeletedCase({ base, purgeAfter, onRestored, back }: { base: string; purgeAfter: string; onRestored: () => void; back: ReactNode }) {
   const { busy, run } = useAction();
   return (
-    <div className="flex max-w-xl flex-col gap-4 px-6 py-5">
+    <div className="flex max-w-xl flex-col gap-4 px-4 py-5 sm:px-6">
       {back}
       <Alert tone="warning">
         This case was deleted. It will be removed permanently after {dateTime(purgeAfter)}.
@@ -92,10 +93,14 @@ function DeletedCase({ base, purgeAfter, onRestored, back }: { base: string; pur
 }
 
 function CaseDetail({ c, base, back, onDeleted }: { c: Case; base: string; back: ReactNode; onDeleted: (purgeAfter: string) => void }) {
-  const [tab, setTab] = useState<"conversation" | "activity">("conversation");
+  const [tab, setTab] = useState<"conversation" | "activity" | "details">("conversation");
   const [editingSubject, setEditingSubject] = useState(false);
   const [subject, setSubject] = useState(c.subject);
   const toast = useToast();
+  // The details tab exists only while the side panel is hidden, so on a wide
+  // screen (say, after rotating a tablet) it means the conversation.
+  const wide = useMediaQuery(LG);
+  const shown = wide && tab === "details" ? "conversation" : tab;
 
   async function update(changes: Partial<Record<keyof Case, unknown>>) {
     try {
@@ -110,27 +115,27 @@ function CaseDetail({ c, base, back, onDeleted }: { c: Case; base: string; back:
   }
 
   return (
-    <div className="flex min-h-dvh">
-      <div className="min-w-0 flex-1 px-6 py-5">
+    <div className="flex flex-col lg:min-h-dvh lg:flex-row">
+      <div className="min-w-0 px-4 py-5 sm:px-6 lg:flex-1">
         {back}
         <div className="mt-3 flex items-start gap-2">
           <span className="mt-0.5 font-mono text-base text-muted">#{c.number}</span>
           {editingSubject ? (
             <form
-              className="flex flex-1 gap-2"
+              className="flex min-w-0 flex-1 flex-wrap gap-2"
               onSubmit={async (e) => {
                 e.preventDefault();
                 if (await update({ subject })) setEditingSubject(false);
               }}
             >
-              <Input value={subject} onChange={(e) => setSubject(e.target.value)} className="flex-1 text-base" autoFocus />
+              <Input value={subject} onChange={(e) => setSubject(e.target.value)} className="w-full text-base sm:w-auto sm:flex-1" autoFocus />
               <Button type="submit">Save</Button>
               <Button variant="ghost" onClick={() => { setSubject(c.subject); setEditingSubject(false); }}>Cancel</Button>
             </form>
           ) : (
-            <h1 className="group flex-1 text-xl font-semibold tracking-tight">
+            <h1 className="group min-w-0 flex-1 break-words text-xl font-semibold tracking-tight">
               {c.subject}{" "}
-              <button onClick={() => setEditingSubject(true)} className="ml-1 text-sm font-normal text-muted opacity-0 hover:text-foreground group-hover:opacity-100 focus:opacity-100">
+              <button onClick={() => setEditingSubject(true)} className="ml-1 text-sm font-normal text-muted opacity-0 hover:text-foreground group-hover:opacity-100 focus:opacity-100 pointer-coarse:px-2 pointer-coarse:py-1 pointer-coarse:opacity-100">
                 Edit
               </button>
             </h1>
@@ -144,18 +149,31 @@ function CaseDetail({ c, base, back, onDeleted }: { c: Case; base: string; back:
 
         <div className="mt-5">
           <Tabs
-            value={tab}
+            value={shown}
             onChange={setTab}
             tabs={[
               { value: "conversation", label: "Conversation" },
               { value: "activity", label: "Activity" },
+              { value: "details", label: "Details", className: "lg:hidden" },
             ]}
           />
         </div>
-        {tab === "conversation" ? <Conversation c={c} base={base} /> : <Activity base={base} />}
+        {shown === "activity" ? (
+          <Activity base={base} />
+        ) : (
+          // Stays mounted behind the details tab so a half-written reply isn't lost.
+          <div className={cx(shown === "details" && "hidden")}>
+            <Conversation c={c} base={base} />
+          </div>
+        )}
       </div>
 
-      <aside className="w-80 shrink-0 overflow-y-auto border-l border-border bg-surface px-5 py-5">
+      <aside
+        className={cx(
+          "px-4 pb-8 sm:px-6 lg:block lg:w-80 lg:shrink-0 lg:overflow-y-auto lg:border-l lg:border-border lg:bg-surface lg:p-5",
+          shown !== "details" && "hidden",
+        )}
+      >
         {/* Keyed on updated_at so local edits reset whenever the case changes. */}
         <Properties key={c.updated_at} c={c} base={base} update={update} onDeleted={onDeleted} />
       </aside>
@@ -178,7 +196,7 @@ function Conversation({ c, base }: { c: Case; base: string }) {
     <div className="mt-5 flex flex-col gap-4">
       <article className="rounded-lg border border-border bg-surface p-4">
         <p className="mb-2 text-xs text-muted">Description · {dateTime(c.created_at)}</p>
-        {c.description ? <p className="whitespace-pre-wrap">{c.description}</p> : <p className="text-muted">No description</p>}
+        {c.description ? <p className="whitespace-pre-wrap break-words">{c.description}</p> : <p className="text-muted">No description</p>}
       </article>
       {messages.error && <Alert>{messages.error.message}</Alert>}
       {!messages.data && !messages.error && <Spinner label="Loading conversation" />}
@@ -200,7 +218,7 @@ function MessageItem({ m, attachments }: { m: Message; attachments: Attachment[]
       )}
     >
       <div className="mb-2 flex items-baseline justify-between gap-3">
-        <p className="font-medium">
+        <p className="min-w-0 break-words font-medium">
           {m.author_name ?? (m.author_kind === "system" ? "Ultrivly" : m.author_kind === "workflow" ? "Workflow" : "Unknown")}
           {internal && <span className="ml-2 text-xs font-normal text-amber-700 dark:text-amber-400">Internal note</span>}
           {/* Agents' messages are all recorded as API-sourced, so only the requester's channel is informative. */}
@@ -219,9 +237,9 @@ function MessageItem({ m, attachments }: { m: Message; attachments: Attachment[]
             <li key={a.id}>
               <a
                 href={`${org(orgId)}/attachments/${a.id}`}
-                className="inline-flex items-center gap-1.5 rounded-md border border-border bg-surface px-2 py-1 text-xs hover:bg-hover"
+                className="inline-flex items-center gap-1.5 break-all rounded-md border border-border bg-surface px-2 py-1 text-xs hover:bg-hover pointer-coarse:py-2"
               >
-                📎 {a.file_name} <span className="text-muted">{formatBytes(a.size_bytes)}</span>
+                📎 {a.file_name} <span className="shrink-0 text-muted">{formatBytes(a.size_bytes)}</span>
               </a>
             </li>
           ))}
@@ -285,7 +303,7 @@ function Composer({ c, base }: { c: Case; base: string }) {
 
   return (
     <div className={cx("rounded-lg border bg-surface", visibility === "internal" ? "border-amber-500/40" : "border-border")}>
-      <div className="flex items-center justify-between border-b border-border px-3 pt-2">
+      <div className="flex flex-wrap items-center justify-between gap-x-2 border-b border-border px-3 pt-2">
         <Tabs
           value={visibility}
           onChange={setVisibility}
@@ -314,9 +332,9 @@ function Composer({ c, base }: { c: Case; base: string }) {
       {files.length > 0 && (
         <ul className="flex flex-wrap gap-2 px-3 pb-2">
           {files.map((f, i) => (
-            <li key={i} className="inline-flex items-center gap-1 rounded bg-hover px-2 py-0.5 text-xs">
+            <li key={i} className="inline-flex items-center gap-1 break-all rounded bg-hover px-2 py-0.5 text-xs">
               {f.name} <span className="text-muted">{formatBytes(f.size)}</span>
-              <button aria-label={`Remove ${f.name}`} onClick={() => setFiles(files.filter((_, j) => j !== i))} className="text-muted hover:text-foreground">×</button>
+              <button aria-label={`Remove ${f.name}`} onClick={() => setFiles(files.filter((_, j) => j !== i))} className="text-muted hover:text-foreground pointer-coarse:px-2 pointer-coarse:py-1 pointer-coarse:text-base">×</button>
             </li>
           ))}
         </ul>
@@ -339,8 +357,8 @@ function Composer({ c, base }: { c: Case; base: string }) {
           <Button size="sm" variant="ghost" onClick={() => fileInput.current?.click()}>Attach files</Button>
           <Checkbox label="Markdown" checked={markdown} onChange={(e) => setMarkdown(e.target.checked)} />
         </div>
-        <div className="flex items-center gap-2">
-          <Select value={statusAfter} onChange={(e) => setStatusAfter(e.target.value)} aria-label="Status after sending" className="h-8 text-xs">
+        <div className="flex w-full items-center gap-2 sm:w-auto">
+          <Select value={statusAfter} onChange={(e) => setStatusAfter(e.target.value)} aria-label="Status after sending" className="h-8 flex-1 text-xs sm:flex-none">
             <option value="">Keep status</option>
             {settings?.statuses.filter((s) => s.key !== c.status).map((s) => (
               <option key={s.id} value={s.key}>Set to {s.label}</option>
@@ -467,7 +485,7 @@ function Properties({
     <div className="flex flex-col gap-5">
       <Prop label="Requester">
         {contact ? (
-          <Link href={`/orgs/${orgId}/contacts/${contact.id}`} className="block hover:underline">
+          <Link href={`/orgs/${orgId}/contacts/${contact.id}`} className="block break-words hover:underline">
             <span className="block">{contact.display_name || contact.email}</span>
             {contact.display_name && contact.email && <span className="block text-xs text-muted">{contact.email}</span>}
           </Link>
@@ -652,7 +670,7 @@ function LinkedCases({ c, base }: { c: Case; base: string }) {
                 {other ? <>#{other.number} {other.subject}</> : "Case"}
               </Link>
               <button
-                className="text-xs text-muted hover:text-foreground"
+                className="shrink-0 text-xs text-muted hover:text-foreground pointer-coarse:py-2 pointer-coarse:pl-2"
                 onClick={() =>
                   run(async () => {
                     await http.post(`${base}/links/remove`, { linked_case_id: l.linked_case_id, kind: l.kind });
@@ -755,7 +773,7 @@ function AllAttachments({ base }: { base: string }) {
             <a href={`${org(orgId)}/attachments/${a.id}`} className="min-w-0 truncate hover:underline">{a.file_name}</a>
             <span className="flex shrink-0 items-center gap-2 text-xs text-muted">
               {formatBytes(a.size_bytes)}
-              <button className="hover:text-danger" onClick={() => setRemoving(a)} aria-label={`Delete ${a.file_name}`}>Delete</button>
+              <button className="hover:text-danger pointer-coarse:py-2 pointer-coarse:pl-2" onClick={() => setRemoving(a)} aria-label={`Delete ${a.file_name}`}>Delete</button>
             </span>
           </li>
         ))}

@@ -70,7 +70,7 @@ function Editor({ w, onSaved }: { w: Workflow; onSaved: (w: Workflow) => void })
           {def.conditions.length === 0 && <p className="text-muted">No conditions: runs for every case.</p>}
           <ul className="flex flex-col gap-2">
             {def.conditions.map((c, i) => (
-              <li key={i} className="flex flex-wrap items-center gap-2">
+              <li key={i} className="flex flex-wrap items-center gap-2 max-sm:border-b max-sm:border-border max-sm:pb-2 max-sm:last:border-b-0 max-sm:last:pb-0">
                 <Select value={c.field} onChange={(e) => setCondition(i, { ...c, field: e.target.value as ConditionField, value: "" })} aria-label="Field">
                   {Object.entries(FIELDS).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
                 </Select>
@@ -86,12 +86,12 @@ function Editor({ w, onSaved }: { w: Workflow; onSaved: (w: Workflow) => void })
         <Card title="Then" actions={<Button size="sm" variant="secondary" onClick={() => setDef({ ...def, actions: [...def.actions, { type: "add_tags", tags: [] }] })}>Add action</Button>}>
           <ol className="flex flex-col gap-3">
             {def.actions.map((a, i) => (
-              <li key={i} className="flex flex-wrap items-start gap-2">
+              <li key={i} className="flex flex-wrap items-start gap-2 max-sm:border-b max-sm:border-border max-sm:pb-2 max-sm:last:border-b-0 max-sm:last:pb-0">
                 <span className="mt-2 w-5 text-muted">{i + 1}.</span>
                 <Select value={a.type} onChange={(e) => setAction(i, defaultAction(e.target.value as WorkflowAction["type"]))} aria-label="Action">
                   {Object.entries(ACTIONS).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
                 </Select>
-                <div className="min-w-64 flex-1"><ActionInputs a={a} onChange={(x) => setAction(i, x)} /></div>
+                <div className="w-full sm:w-auto sm:min-w-64 sm:flex-1"><ActionInputs a={a} onChange={(x) => setAction(i, x)} /></div>
                 <Button size="sm" variant="ghost" onClick={() => setDef({ ...def, actions: def.actions.filter((_, j) => j !== i) })} disabled={def.actions.length === 1}>Remove</Button>
               </li>
             ))}
@@ -139,7 +139,7 @@ function ConditionValue({ c, onChange }: { c: Condition; onChange: (v: unknown) 
     if (options) {
       const value = Array.isArray(c.value) ? (c.value as string[]) : [];
       return (
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-2 pointer-coarse:gap-y-3">
           {options.map((o) => (
             <label key={o.value} className="flex items-center gap-1">
               <input type="checkbox" checked={value.includes(o.value)} onChange={(e) => onChange(e.target.checked ? [...value, o.value] : value.filter((v) => v !== o.value))} />
@@ -149,7 +149,7 @@ function ConditionValue({ c, onChange }: { c: Condition; onChange: (v: unknown) 
         </div>
       );
     }
-    return <div className="min-w-56"><TagInput value={Array.isArray(c.value) ? (c.value as string[]) : []} onChange={onChange} /></div>;
+    return <div className="w-full sm:w-auto sm:min-w-56"><TagInput value={Array.isArray(c.value) ? (c.value as string[]) : []} onChange={onChange} /></div>;
   }
   if (options && c.op !== "contains") {
     return (

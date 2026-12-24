@@ -63,4 +63,5 @@ Set `NEXT_PUBLIC_GOOGLE_SIGN_IN=true` when the backend has Google sign-in config
 - `src/lib/org-context.tsx`: the current organization, the signed-in user, and `can(permission)`. Permissions are known only when the user can list roles; otherwise the API decides and pages show a "no permission" message on 403.
 - `src/lib/webauthn.ts`: passkey ceremonies.
 - `src/components/ui.tsx`, `feedback.tsx`: form controls, dialogs, toasts, confirmations.
+- `src/lib/use-media-query.ts`: breakpoints for behaviour CSS can’t express. Below `lg` the sidebar becomes a drawer and the case properties become a tab; below `sm` `<Table>` rows stack into blocks (`.stack-table` in `globals.css`).
 - `src/proxy.ts`: sends visitors without a session cookie to `/sign-in`. This is only an early redirect; the backend checks every request.

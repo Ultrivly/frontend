@@ -32,7 +32,7 @@ export function Sso() {
                 {c.issuer_url && <p className="text-muted">Issuer: {c.issuer_url}</p>}
                 <p className="text-muted">Email domains: {c.email_domains.join(", ") || "any"}</p>
                 {c.saml && (
-                  <div className="grid gap-3 md:grid-cols-2">
+                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                     <SecretValue value={c.saml.entity_id} label="Entity ID (audience)" />
                     <SecretValue value={c.saml.acs_url} label="ACS URL" />
                     <a href={`/auth/saml/${c.id}/metadata`} target="_blank" className="text-accent hover:underline">Download service provider metadata</a>

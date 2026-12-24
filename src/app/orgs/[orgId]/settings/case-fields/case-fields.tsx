@@ -95,7 +95,7 @@ function StatusDialog({ status, onClose, onSaved }: { status?: CaseStatus; onClo
         onSaved(); onClose();
       }, "Status saved")}>Save</Button>
     </>}>
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Field label="Label"><Input value={label} onChange={(e) => { setLabel(e.target.value); if (!status) setKey(e.target.value.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "")); }} autoFocus /></Field>
         <Field label="Key" hint="Used by the API and workflows."><Input value={key} onChange={(e) => setKey(e.target.value)} disabled={Boolean(status)} /></Field>
         <Field label="Category">
@@ -104,7 +104,7 @@ function StatusDialog({ status, onClose, onSaved }: { status?: CaseStatus; onClo
           </Select>
         </Field>
         <Field label="Order"><Input type="number" value={position} onChange={(e) => setPosition(Number(e.target.value))} /></Field>
-        <Checkbox className="col-span-2" label="Default for new cases" checked={isDefault} onChange={(e) => setIsDefault(e.target.checked)} />
+        <Checkbox className="sm:col-span-2" label="Default for new cases" checked={isDefault} onChange={(e) => setIsDefault(e.target.checked)} />
       </div>
     </Dialog>
   );
@@ -127,11 +127,11 @@ function PriorityDialog({ priority, onClose, onSaved }: { priority?: CasePriorit
         onSaved(); onClose();
       }, "Priority saved")}>Save</Button>
     </>}>
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Field label="Label"><Input value={label} onChange={(e) => { setLabel(e.target.value); if (!priority) setKey(e.target.value.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "")); }} autoFocus /></Field>
         <Field label="Key"><Input value={key} onChange={(e) => setKey(e.target.value)} disabled={Boolean(priority)} /></Field>
         <Field label="Rank" hint="Higher is more urgent."><Input type="number" value={rank} onChange={(e) => setRank(Number(e.target.value))} /></Field>
-        <Checkbox className="col-span-2" label="Default for new cases" checked={isDefault} onChange={(e) => setIsDefault(e.target.checked)} />
+        <Checkbox className="sm:col-span-2" label="Default for new cases" checked={isDefault} onChange={(e) => setIsDefault(e.target.checked)} />
       </div>
     </Dialog>
   );

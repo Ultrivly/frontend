@@ -84,8 +84,8 @@ export function Members() {
               ) : (
                 <ul className="divide-y divide-border">
                   {invitations.data?.map((i) => (
-                    <li key={i.id} className="flex items-center justify-between py-2 first:pt-0 last:pb-0">
-                      <div>
+                    <li key={i.id} className="flex items-center justify-between gap-3 py-2 first:pt-0 last:pb-0">
+                      <div className="min-w-0 break-words">
                         <p className="font-medium">{i.email}</p>
                         <p className="text-xs text-muted">
                           {roleName(i.role_id)}
@@ -200,8 +200,8 @@ function RolesDialog({ member, onClose }: { member: Member; onClose: () => void 
       <div className="flex flex-col gap-4">
         <ul className="divide-y divide-border">
           {member.roles.map((r) => (
-            <li key={r.role_id + (r.workspace_id ?? "")} className="flex items-center justify-between py-2">
-              <span>
+            <li key={r.role_id + (r.workspace_id ?? "")} className="flex items-center justify-between gap-3 py-2">
+              <span className="min-w-0 break-words">
                 {r.role_name}{" "}
                 <span className="text-muted">{r.workspace_id ? `in ${workspaces?.find((w) => w.id === r.workspace_id)?.name ?? "a workspace"}` : "everywhere"}</span>
               </span>
@@ -221,14 +221,14 @@ function RolesDialog({ member, onClose }: { member: Member; onClose: () => void 
           ))}
           {member.roles.length === 0 && <li className="py-2 text-muted">No roles. They can sign in but can’t see anything.</li>}
         </ul>
-        <div className="flex items-end gap-2">
-          <Field label="Add role" className="flex-1">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:gap-2">
+          <Field label="Add role" className="min-w-0 sm:flex-1">
             <Select value={roleId} onChange={(e) => setRoleId(e.target.value)}>
               <option value="">Choose…</option>
               {roles?.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
             </Select>
           </Field>
-          <Field label="In" className="flex-1">
+          <Field label="In" className="min-w-0 sm:flex-1">
             <Select value={workspaceId} onChange={(e) => setWorkspaceId(e.target.value)}>
               <option value="">All workspaces</option>
               {workspaces?.map((w) => <option key={w.id} value={w.id}>{w.name}</option>)}

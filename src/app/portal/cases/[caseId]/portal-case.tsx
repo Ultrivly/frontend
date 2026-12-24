@@ -28,8 +28,8 @@ export function PortalCaseView() {
     <>
       <Link href="/portal" className="text-muted hover:text-foreground">← Your requests</Link>
       <div className="mb-6 mt-3">
-        <h1 className="text-xl font-semibold tracking-tight">{c.subject}</h1>
-        <p className="mt-1 flex items-center gap-3 text-muted">
+        <h1 className="break-words text-xl font-semibold tracking-tight">{c.subject}</h1>
+        <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-muted">
           <span>{c.organization} · #{c.number}</span>
           <StatusBadge status={c.status} category={c.status_category} />
         </p>
@@ -37,7 +37,7 @@ export function PortalCaseView() {
       <ol className="flex flex-col gap-4">
         <li className="rounded-lg border border-border bg-surface p-4">
           <p className="mb-2 text-xs text-muted">You wrote · {dateTime(c.created_at)}</p>
-          <p className="whitespace-pre-wrap">{c.description || <span className="text-muted">No description</span>}</p>
+          <p className="whitespace-pre-wrap break-words">{c.description || <span className="text-muted">No description</span>}</p>
         </li>
         {messages.map((m) => {
           const mine = m.author_kind === "contact";
@@ -47,7 +47,7 @@ export function PortalCaseView() {
                 <span className="font-medium text-foreground">{mine ? "You" : (m.author_name ?? "Support")}</span>
                 <time dateTime={m.created_at} title={dateTime(m.created_at)}>{timeAgo(m.created_at)}</time>
               </p>
-              {m.body_format === "markdown" ? <Markdown>{m.body}</Markdown> : <p className="whitespace-pre-wrap">{m.body}</p>}
+              {m.body_format === "markdown" ? <Markdown>{m.body}</Markdown> : <p className="whitespace-pre-wrap break-words">{m.body}</p>}
             </li>
           );
         })}

@@ -24,21 +24,21 @@ export function ViewPage() {
   const [deleting, setDeleting] = useState(false);
   const mine = view && me && view.user_id === me.user.id;
 
-  if (views.error) return <div className="p-6"><Alert>{views.error.message}</Alert></div>;
-  if (!views.data) return <div className="p-6"><Spinner /></div>;
-  if (!view) return <div className="p-6"><Alert>This view doesn’t exist, or isn’t shared with you.</Alert></div>;
+  if (views.error) return <div className="p-4 sm:p-6"><Alert>{views.error.message}</Alert></div>;
+  if (!views.data) return <div className="p-4 sm:p-6"><Spinner /></div>;
+  if (!view) return <div className="p-4 sm:p-6"><Alert>This view doesn’t exist, or isn’t shared with you.</Alert></div>;
 
   return (
-    <div className="px-6 py-5">
+    <div className="px-4 py-5 sm:px-6">
       <header className="mb-5 flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-2">
-          <h1 className="text-lg font-semibold tracking-tight">{view.name}</h1>
+        <div className="flex min-w-0 items-center gap-2">
+          <h1 className="min-w-0 break-words text-lg font-semibold tracking-tight">{view.name}</h1>
           {view.shared && <Badge tone="accent">Shared</Badge>}
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Link
             href={`/orgs/${orgId}/cases?${filterToParams(view.filter).toString()}&view=all`}
-            className="inline-flex h-9 items-center rounded-md border border-border bg-surface px-3.5 font-medium hover:bg-hover"
+            className="inline-flex h-9 pointer-coarse:h-10 items-center rounded-md border border-border bg-surface px-3.5 font-medium hover:bg-hover"
           >
             Open in case list
           </Link>

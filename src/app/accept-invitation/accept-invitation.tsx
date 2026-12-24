@@ -46,13 +46,13 @@ export function AcceptInvitation() {
         <p className="text-muted">Sign in, or create an account with the email address the invitation was sent to.</p>
         <Link
           href={`/sign-in?next=${next}`}
-          className="inline-flex h-9 items-center justify-center rounded-md bg-accent px-3.5 font-medium text-white"
+          className="inline-flex h-9 pointer-coarse:h-10 items-center justify-center rounded-md bg-accent px-3.5 font-medium text-white"
         >
           Sign in to accept
         </Link>
         <Link
           href={`/sign-up?next=${next}`}
-          className="inline-flex h-9 items-center justify-center rounded-md border border-border bg-surface px-3.5 font-medium hover:bg-hover"
+          className="inline-flex h-9 pointer-coarse:h-10 items-center justify-center rounded-md border border-border bg-surface px-3.5 font-medium hover:bg-hover"
         >
           Create an account
         </Link>

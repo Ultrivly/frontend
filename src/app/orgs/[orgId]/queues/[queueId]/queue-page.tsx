@@ -16,15 +16,15 @@ export function QueuePage() {
   const queue = queues.data?.find((q) => q.id === queueId);
   const cases = usePaged<Case>(`${org(orgId)}/queues/${queueId}/cases`);
 
-  if (queues.error) return <div className="p-6"><Alert>{queues.error.message}</Alert></div>;
-  if (!queues.data) return <div className="p-6"><Spinner /></div>;
-  if (!queue) return <div className="p-6"><Alert>This queue doesn’t exist.</Alert></div>;
+  if (queues.error) return <div className="p-4 sm:p-6"><Alert>{queues.error.message}</Alert></div>;
+  if (!queues.data) return <div className="p-4 sm:p-6"><Spinner /></div>;
+  if (!queue) return <div className="p-4 sm:p-6"><Alert>This queue doesn’t exist.</Alert></div>;
 
   return (
-    <div className="px-6 py-5">
+    <div className="px-4 py-5 sm:px-6">
       <header className="mb-5 flex items-center justify-between gap-4">
-        <h1 className="text-lg font-semibold tracking-tight">{queue.name}</h1>
-        <Link href={`/orgs/${orgId}/settings/queues`} className="text-muted hover:text-foreground">
+        <h1 className="min-w-0 break-words text-lg font-semibold tracking-tight">{queue.name}</h1>
+        <Link href={`/orgs/${orgId}/settings/queues`} className="shrink-0 text-muted hover:text-foreground">
           Edit queues
         </Link>
       </header>

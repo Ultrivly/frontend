@@ -7,7 +7,7 @@ import { LegalLinks } from "@/components/legal";
 /** Centered single-column frame for sign-in and other account pages. */
 export function AuthLayout({ children, footer }: { children: ReactNode; footer?: ReactNode }) {
   return (
-    <main className="flex flex-1 items-center justify-center px-4 py-16">
+    <main className="flex flex-1 items-center justify-center px-4 py-10 sm:py-16">
       <div className="w-full max-w-sm">
         <Link href="/" className="mb-8 block text-base font-semibold tracking-tight">
           Ultrivly

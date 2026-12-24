@@ -76,16 +76,16 @@ export function NewCase() {
   }
 
   return (
-    <div className="mx-auto max-w-3xl px-6 py-5">
+    <div className="mx-auto max-w-3xl px-4 py-5 sm:px-6">
       <PageHeader
         title="New case"
         back={<Link href={`/orgs/${orgId}/cases`} className="text-muted hover:text-foreground">← Cases</Link>}
       />
       <form onSubmit={submit} className="flex flex-col gap-5">
         {error && <Alert>{error}</Alert>}
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {workspaces && workspaces.length > 1 && (
-            <Field label="Workspace" className="col-span-2">
+            <Field label="Workspace" className="sm:col-span-2">
               <Select value={workspaceId} onChange={(e) => setWorkspaceId(e.target.value)}>
                 {workspaces.map((w) => (
                   <option key={w.id} value={w.id}>{w.name}</option>
@@ -93,13 +93,13 @@ export function NewCase() {
               </Select>
             </Field>
           )}
-          <Field label="Requester" className="col-span-2">
+          <Field label="Requester" className="sm:col-span-2">
             <RequesterPicker value={requester} onChange={setRequester} />
           </Field>
-          <Field label="Subject" className="col-span-2">
+          <Field label="Subject" className="sm:col-span-2">
             <Input value={subject} onChange={(e) => setSubject(e.target.value)} required autoFocus />
           </Field>
-          <Field label="Description" className="col-span-2">
+          <Field label="Description" className="sm:col-span-2">
             <Textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={6} />
           </Field>
           <Field label="Status">
@@ -136,7 +136,7 @@ export function NewCase() {
         </div>
         <div className="flex gap-2">
           <Button type="submit" disabled={busy || !workspaceId}>{busy ? "Creating…" : "Create case"}</Button>
-          <Link href={`/orgs/${orgId}/cases`} className="inline-flex h-9 items-center px-3.5 text-muted hover:text-foreground">Cancel</Link>
+          <Link href={`/orgs/${orgId}/cases`} className="inline-flex h-9 pointer-coarse:h-10 items-center px-3.5 text-muted hover:text-foreground">Cancel</Link>
         </div>
       </form>
     </div>

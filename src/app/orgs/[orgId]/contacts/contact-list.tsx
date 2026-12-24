@@ -24,13 +24,13 @@ export function ContactList() {
   }, [search]);
 
   return (
-    <div className="px-6 py-5">
+    <div className="px-4 py-5 sm:px-6">
       <PageHeader
         title="Contacts"
         description="Everyone who has contacted you, or that you’ve added."
         actions={
           <>
-            <Input type="search" placeholder="Search name or email" value={search} onChange={(e) => setSearch(e.target.value)} className="w-64" aria-label="Search contacts" />
+            <Input type="search" placeholder="Search name or email" value={search} onChange={(e) => setSearch(e.target.value)} className="w-52 flex-1 sm:w-64 sm:flex-none" aria-label="Search contacts" />
             <Button onClick={() => setCreating(true)}>Add contact</Button>
           </>
         }

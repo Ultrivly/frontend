@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useParams, usePathname, useRouter } from "next/navigation";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { mutate } from "swr";
 import { Alert, Button, Field, Input, cx } from "@/components/ui";
 import { SignOutButton } from "@/components/sign-out-button";
@@ -11,11 +11,13 @@ import { useApi, useCaseSettings } from "@/lib/api/hooks";
 import type { Queue, SavedView } from "@/lib/api/types";
 import { OrgProvider, useOrg } from "@/lib/org-context";
 import { rememberOrg, useSession } from "@/lib/session";
+import { LG, useMediaQuery } from "@/lib/use-media-query";
 
 /**
  * Sidebar and frame for everything inside an organization. The page renders
  * straight away and loads its own data alongside the session; only the
- * sidebar waits for /me.
+ * sidebar waits for /me. Below `lg` the sidebar moves into a drawer behind a
+ * menu button.
  */
 export function AppShell({ children }: { children: ReactNode }) {
   const { orgId } = useParams<{ orgId: string }>();
@@ -47,8 +49,11 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <OrgProvider orgId={orgId}>
-      <div className="flex min-h-dvh flex-1">
-        <Sidebar />
+      <div className="flex min-h-dvh flex-1 flex-col lg:flex-row">
+        <MobileBar />
+        <aside className="sticky top-0 hidden h-dvh w-56 shrink-0 flex-col border-r border-border bg-surface lg:flex">
+          <SidebarContent />
+        </aside>
         <div className="min-w-0 flex-1">
           <AccessGate>{children}</AccessGate>
         </div>
@@ -57,7 +62,57 @@ export function AppShell({ children }: { children: ReactNode }) {
   );
 }
 
-function Sidebar() {
+/** Top bar for small screens: opens the sidebar as a drawer. */
+function MobileBar() {
+  const { org } = useOrg();
+  const [open, setOpen] = useState(false);
+  const docked = useMediaQuery(LG);
+  const ref = useRef<HTMLDialogElement>(null);
+  const show = open && !docked;
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || !show) return;
+    el.showModal();
+    return () => el.close();
+  }, [show]);
+
+  return (
+    <header className="sticky top-0 z-20 flex h-12 shrink-0 items-center gap-1 border-b border-border bg-surface px-1 lg:hidden">
+      <button
+        type="button"
+        aria-label="Open menu"
+        aria-haspopup="dialog"
+        aria-expanded={show}
+        onClick={() => setOpen(true)}
+        className="inline-flex size-11 shrink-0 items-center justify-center rounded-md hover:bg-hover"
+      >
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" aria-hidden>
+          <path d="M3 5.5h14M3 10h14M3 14.5h14" />
+        </svg>
+      </button>
+      <span className="truncate font-semibold">{org?.name}</span>
+      <dialog
+        ref={ref}
+        aria-label="Menu"
+        onCancel={() => setOpen(false)}
+        onClick={(e) => {
+          // A click on the dialog itself is on the backdrop; links inside navigate away.
+          if (e.target === e.currentTarget || (e.target as HTMLElement).closest("a")) setOpen(false);
+        }}
+        className="m-0 h-dvh max-h-none w-72 max-w-[85vw] border-r border-border bg-surface p-0 text-foreground shadow-xl backdrop:bg-black/40"
+      >
+        {show && (
+          <div className="flex h-full flex-col">
+            <SidebarContent onNavigate={() => setOpen(false)} onClose={() => setOpen(false)} />
+          </div>
+        )}
+      </dialog>
+    </header>
+  );
+}
+
+function SidebarContent({ onNavigate, onClose }: { onNavigate?: () => void; onClose?: () => void }) {
   const { orgId, org, me, isAdmin, permissions } = useOrg();
   const pathname = usePathname();
   const router = useRouter();
@@ -74,7 +129,7 @@ function Sidebar() {
         href={href}
         aria-current={active ? "page" : undefined}
         className={cx(
-          "block truncate rounded-md px-2.5 py-1.5 transition-colors",
+          "block shrink-0 truncate rounded-md px-2.5 py-1.5 transition-colors pointer-coarse:py-2.5",
           active ? "bg-accent-soft font-medium text-accent" : "text-muted hover:bg-hover hover:text-foreground",
         )}
       >
@@ -90,18 +145,19 @@ function Sidebar() {
   const showSettings = isAdmin || permissions === null || permissions.size > 0;
 
   return (
-    <aside className="sticky top-0 flex h-dvh w-56 shrink-0 flex-col border-r border-border bg-surface">
-      <div className="flex h-14 items-center border-b border-border p-3">
+    <>
+      <div className="flex h-14 shrink-0 items-center gap-1 border-b border-border p-3">
         {!org ? (
           <span aria-hidden className="h-4 w-32 animate-pulse rounded bg-hover" />
         ) : (
           <select
             aria-label="Organization"
             value={org.id}
-            onChange={(e) =>
-              e.target.value === "new" ? router.push("/orgs/new") : router.push(`/orgs/${e.target.value}/cases`)
-            }
-            className="h-8 w-full truncate rounded-md border border-transparent bg-surface px-1 font-semibold hover:border-border"
+            onChange={(e) => {
+              router.push(e.target.value === "new" ? "/orgs/new" : `/orgs/${e.target.value}/cases`);
+              onNavigate?.();
+            }}
+            className="h-8 w-full min-w-0 truncate rounded-md border border-transparent bg-surface px-1 font-semibold hover:border-border"
           >
             {orgs.map((o) => (
               <option key={o.id} value={o.id}>
@@ -111,8 +167,18 @@ function Sidebar() {
             <option value="new">+ New organization</option>
           </select>
         )}
+        {onClose && (
+          <button
+            type="button"
+            aria-label="Close menu"
+            onClick={onClose}
+            className="-mr-2 ml-auto inline-flex size-11 shrink-0 items-center justify-center rounded-md text-xl text-muted hover:bg-hover hover:text-foreground"
+          >
+            ×
+          </button>
+        )}
       </div>
-      <nav className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto p-2">
+      <nav aria-label="Main" className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto overscroll-contain p-2">
         {link(`${base}/cases`, "Cases", true)}
         {link(`${base}/contacts`, "Contacts")}
         {link(`${base}/knowledge`, "Knowledge base")}
@@ -144,7 +210,7 @@ function Sidebar() {
           <span aria-hidden className="block h-4 w-28 animate-pulse rounded bg-hover" />
         )}
       </div>
-    </aside>
+    </>
   );
 }
 
@@ -168,7 +234,7 @@ function AccessGate({ children }: { children: ReactNode }) {
         <p className="text-muted">Sign in again through your organization’s identity provider to continue.</p>
         <a
           href={`/auth/oidc/start?org=${encodeURIComponent(org.slug)}&redirect_to=${encodeURIComponent(back)}`}
-          className="inline-flex h-9 items-center justify-center rounded-md bg-accent px-3.5 font-medium text-white"
+          className="inline-flex h-9 pointer-coarse:h-10 items-center justify-center rounded-md bg-accent px-3.5 font-medium text-white"
         >
           Continue with SSO
         </a>
@@ -186,7 +252,7 @@ function AccessGate({ children }: { children: ReactNode }) {
           </p>
           <Link
             href="/settings/security"
-            className="inline-flex h-9 items-center justify-center rounded-md bg-accent px-3.5 font-medium text-white"
+            className="inline-flex h-9 pointer-coarse:h-10 items-center justify-center rounded-md bg-accent px-3.5 font-medium text-white"
           >
             Go to security settings
           </Link>

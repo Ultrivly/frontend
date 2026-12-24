@@ -56,6 +56,33 @@ body {
   outline-offset: 2px;
 }
 
+/* iOS zooms the page when a focused control's text is under 16px. */
+@media (pointer: coarse) {
+  input, select, textarea { font-size: 16px; }
+}
+
+/*
+ * <Table> on phones: rows become blocks, and each cell after the first shows
+ * its column header (--col-N, set by the component) on the left.
+ */
+@media (width < 40rem) {
+  .stack-table, .stack-table tbody, .stack-table tr, .stack-table td { display: block; }
+  .stack-table thead { display: none; }
+  .stack-table tr { padding: 0.75rem 1rem; }
+  .stack-table td { position: relative; max-width: none; min-height: 1.75rem; padding: 0.25rem 0 0.25rem 7rem; overflow-wrap: anywhere; }
+  .stack-table td:first-child, .stack-table td[colspan] { padding-left: 0; }
+  .stack-table td:empty { display: none; }
+  .stack-table td :not(button) { white-space: normal; }
+  .stack-table td:not(:first-child)::before { position: absolute; left: 0; width: 6.5rem; color: var(--muted); font-size: 0.75rem; line-height: 1.25rem; }
+  .stack-table td:nth-child(2)::before { content: var(--col-2); }
+  .stack-table td:nth-child(3)::before { content: var(--col-3); }
+  .stack-table td:nth-child(4)::before { content: var(--col-4); }
+  .stack-table td:nth-child(5)::before { content: var(--col-5); }
+  .stack-table td:nth-child(6)::before { content: var(--col-6); }
+  /* Row actions have no header: give them the full width. */
+  .stack-table td:has(> .row-actions) { padding: 0.25rem 0 0; }
+}
+
 /* Rendered Markdown (messages, knowledge base articles). */
 .prose-ultrivly {
   line-height: 1.6;
@@ -72,7 +99,7 @@ body {
 .prose-ultrivly pre { background: var(--hover); padding: 0.75em 1em; border-radius: 6px; overflow-x: auto; }
 .prose-ultrivly pre code { background: none; padding: 0; }
 .prose-ultrivly blockquote { border-left: 3px solid var(--border); padding-left: 0.9em; color: var(--muted); }
-.prose-ultrivly table { border-collapse: collapse; }
+.prose-ultrivly table { border-collapse: collapse; display: block; max-width: 100%; overflow-x: auto; overflow-wrap: normal; }
 .prose-ultrivly th, .prose-ultrivly td { border: 1px solid var(--border); padding: 0.3em 0.6em; }
 .prose-ultrivly hr { border-color: var(--border); }
 
